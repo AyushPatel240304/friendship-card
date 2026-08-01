@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#f2a8cc" id="theme-color-meta"/>
+<title>A tiny gift for Dwisha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@500;700&family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=9">
+</head>
+<body>
+<div class="app">
+<div class="scenes-wrap" id="scenes-wrap">
+
+  <!-- persistent chrome -->
+  <div class="hazard-corner" aria-hidden="true"></div>
+  <div class="home-indicator" aria-hidden="true"></div>
+  <div class="wipe" id="wipe" aria-hidden="true"></div>
+
+  <!-- 1. NOTIFICATION -->
+  <section class="scene active" data-scene="notif" id="s-notif">
+    <div class="sparkle-deco">✨</div>
+    <div class="notif-card">
+      <span class="tape"></span>
+      <span class="notif-icon">💛</span>
+      <div><p class="notif-meta">FOR YOU · NOW</p><p class="notif-title">1 unopened message</p></div>
+    </div>
+    <div class="notif-card notif-card--2">
+      <span class="tape"></span>
+      <span class="notif-icon">💛</span>
+      <div><p class="notif-meta">FOR YOU · NOW</p><p class="notif-title">Actually&hellip; it's more than a message.</p></div>
+    </div>
+    <button class="btn btn--yellow reveal" data-delay="700" id="btn-open">OPEN IT</button>
+    <p class="hint reveal" data-delay="900">Best experienced with sound on 🔊</p>
+    <div class="smiley-deco">:)</div>
+  </section>
+
+  <!-- 2. DOOR -->
+  <section class="scene" data-scene="door" id="s-door">
+    <p class="knock reveal" data-delay="0">knock knock&hellip;</p>
+    <div class="door-wrap">
+      <svg class="door door-left" viewBox="0 0 50 160" aria-hidden="true">
+        <path d="M2 156V60C2 27 26 6 48 6L48 156Z" fill="#e8574f" stroke="#17151a" stroke-width="4"/>
+        <rect x="10" y="34" width="30" height="46" rx="6" fill="#f38b84" stroke="#17151a" stroke-width="3"/>
+        <rect x="10" y="90" width="30" height="50" rx="6" fill="#f38b84" stroke="#17151a" stroke-width="3"/>
+      </svg>
+      <svg class="door door-right" viewBox="0 0 50 160" aria-hidden="true">
+        <path d="M48 156V60C48 27 24 6 2 6L2 156Z" fill="#e8574f" stroke="#17151a" stroke-width="4"/>
+        <rect x="10" y="34" width="30" height="46" rx="6" fill="#f38b84" stroke="#17151a" stroke-width="3"/>
+        <rect x="10" y="90" width="30" height="50" rx="6" fill="#f38b84" stroke="#17151a" stroke-width="3"/>
+        <circle cx="6" cy="100" r="4.5" fill="#ffc61a" stroke="#17151a" stroke-width="2"/>
+      </svg>
+    </div>
+
+    <div class="door-content" id="door-content-a">
+      <h1 class="reveal" data-delay="300">HEY DWISHA.</h1>
+      <p class="reveal" data-delay="900">I made a tiny place on the internet for you.</p>
+      <p class="reveal rule-text" data-delay="1600">There is only one rule.</p>
+      <button class="btn btn--yellow reveal" data-delay="2300" id="btn-rule">WHAT'S THE RULE?</button>
+    </div>
+
+    <div class="door-content" id="door-content-b" hidden>
+      <p class="rule-reveal">You have to keep going until the end.</p>
+      <div class="btn-row">
+        <button class="btn btn--yellow" id="btn-fine">FINE 😳</button>
+        <button class="btn btn--white" id="btn-no">ABSOLUTELY NOT</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. MUSEUM -->
+  <section class="scene" data-scene="museum" id="s-museum">
+    <h2 class="museum-title">Welcome to the extremely prestigious <span class="hl-red">Museum of Us</span>.</h2>
+    <p class="museum-sub" id="museum-sub-a">Please don't touch anything.</p>
+    <p class="museum-sub2" id="museum-sub-b" hidden>&hellip;obviously, touch everything.</p>
+    <div class="exhibits">
+      <button class="exhibit reveal" data-delay="300" id="ex1" data-target="ex1">
+        <span class="exhibit-card exhibit-card--1"><span class="ico lock">🔒</span><span class="ico real">🎬</span></span>
+        <span class="exhibit-tag">Exhibit 001</span>
+        <span class="exhibit-state">tap</span>
+      </button>
+      <button class="exhibit reveal" data-delay="500" id="ex2" data-target="ex2">
+        <span class="exhibit-card exhibit-card--2"><span class="ico lock">🔒</span><span class="ico real">💬</span></span>
+        <span class="exhibit-tag">Exhibit 002</span>
+        <span class="exhibit-state">tap</span>
+      </button>
+      <button class="exhibit reveal" data-delay="700" id="ex3" data-target="ex3">
+        <span class="exhibit-card exhibit-card--3"><span class="ico lock">🔒</span><span class="ico real">🎪</span></span>
+        <span class="exhibit-tag">Exhibit 003</span>
+        <span class="exhibit-state">tap</span>
+      </button>
+    </div>
+    <button class="btn btn--yellow museum-continue" id="btn-museum-continue" hidden>CONTINUE THE TOUR →</button>
+  </section>
+
+  <!-- 3a. EXHIBIT 1 -->
+  <section class="scene sub-scene pop" data-scene="ex1" id="s-ex1">
+    <button class="back-btn" data-back="museum">←</button>
+    <span class="exhibit-badge">Exhibit #001</span>
+    <div class="exhibit-box dust-box" id="ex1-box">
+      <p>The completely random moment two people somehow become best friends.</p>
+      <p class="exhibit-caption-sub">est. the day you decided I was worth keeping around</p>
+      <canvas class="dust-canvas" id="dust-canvas"></canvas>
+      <p class="dust-hint" id="dust-hint">🫧 wipe away the dust</p>
+    </div>
+    <button class="btn btn--white back-btn-text" data-back="museum">BACK TO THE HALLWAY</button>
+  </section>
+
+  <!-- 3b. EXHIBIT 2 (slide to unlock) -->
+  <section class="scene sub-scene pop" data-scene="ex2" id="s-ex2">
+    <button class="back-btn" data-back="museum">←</button>
+    <span class="exhibit-badge">Exhibit #002</span>
+    <div class="exhibit-box lock-box" id="ex2-lockbox">
+      <div class="lock-panel">
+        <span class="lock-emoji">🔒</span>
+      </div>
+      <div class="drag-track" id="drag-track">
+        <div class="drag-handle" id="drag-handle">→</div>
+      </div>
+      <p class="slider-hint">slide the latch to unlock →</p>
+    </div>
+    <div class="exhibit-box" id="ex2-revealed" hidden>
+      <p>Thousands of completely unnecessary conversations.</p>
+      <img class="exhibit-photo" src="assets/bestie-photo.png" alt="Us being ridiculous"/>
+    </div>
+    <button class="btn btn--white back-btn-text" data-back="museum">BACK TO THE HALLWAY</button>
+  </section>
+
+  <!-- 3c. EXHIBIT 3 -->
+  <section class="scene sub-scene pop" data-scene="ex3" id="s-ex3">
+    <button class="back-btn" data-back="museum">←</button>
+    <span class="exhibit-badge">Exhibit #003</span>
+    <div class="curtain-stage" id="curtain-stage">
+      <div class="exhibit-box exhibit-photo-box">
+        <p>Thank you for being exactly the kind of weird that matches mine.</p>
+        <div class="photo-placeholder">🐴🐶</div>
+      </div>
+      <div class="curtain-rod"></div>
+      <div class="curtain-panel curtain-panel--left" id="curtain-left"></div>
+      <div class="curtain-panel curtain-panel--right" id="curtain-right"></div>
+      <p class="curtain-hint" id="curtain-hint">🎭 pull the curtain aside</p>
+    </div>
+    <button class="btn btn--white back-btn-text" data-back="museum">BACK TO THE HALLWAY</button>
+  </section>
+
+  <!-- 3d. DO NOT PRESS -->
+  <section class="scene" data-scene="donotpress" id="s-donotpress">
+    <p class="do-not big">do NOT.</p>
+    <button class="btn btn--hazard" id="btn-donot">⚠ DO NOT PRESS</button>
+    <p class="seriously reveal" data-delay="0" id="seriously-text" hidden>seriously, do not.</p>
+  </section>
+
+  <!-- 4. EMERGENCY -->
+  <section class="scene" data-scene="emergency" id="s-emergency">
+    <h2 class="emergency-title">FRIENDSHIP<br/>EMERGENCY<br/>DETECTED</h2>
+  </section>
+
+  <!-- 5. DIAGNOSTIC -->
+  <section class="scene" data-scene="diagnostic" id="s-diagnostic">
+    <p class="do-not">do NOT.</p>
+    <span class="pill">RUNNING FRIENDSHIP DIAGNOSTIC</span>
+    <ul class="diag-list" id="diag-list">
+      <li>Checking loyalty&hellip; <b class="ok">✓ SUSPICIOUS</b></li>
+      <li>Checking emotional damage&hellip; <b class="ok">✓ MUTUAL</b></li>
+      <li>Checking stupid conversations&hellip; <b class="ok">✓ COUNT FAILED</b></li>
+      <li>Checking embarrassing intel&hellip; <b class="ok">✓ CLASSIFIED</b></li>
+    </ul>
+    <div class="progress-track"><div class="progress-fill" id="diag-progress"></div></div>
+  </section>
+
+  <!-- 6. RESULT -->
+  <section class="scene" data-scene="result" id="s-result">
+    <p class="do-not">do NOT.</p>
+    <p class="result-label">RESULT:</p>
+    <h2 class="result-title">YOU KNOW WAY TOO MUCH.</h2>
+    <p class="result-sub">Unfortunately, we are now friends for life.</p>
+    <div class="stamp-box" id="result-stamp">NO CANCELLATIONS.<br/>NO REFUNDS.</div>
+    <button class="btn btn--yellow" id="btn-fate" hidden>ACCEPT MY FATE</button>
+  </section>
+
+  <!-- 7. TRANSITION -->
+  <section class="scene" data-scene="transition2" id="s-transition2">
+    <h2 class="transition-title">
+      <span class="reveal" data-delay="100">OKAY.</span><br/>
+      <span class="reveal" data-delay="700">JOKES APART.</span><br/>
+      <span class="reveal small" data-delay="1400">There's one thing I actually wanted to tell you.</span>
+    </h2>
+  </section>
+
+  <!-- 7b. ENVELOPE -->
+  <section class="scene" data-scene="envelope" id="s-envelope">
+    <div class="envelope-stage">
+      <div class="envelope-body"></div>
+      <div class="envelope-flap" id="envelope-flap">
+        <span class="wax-seal">🤍</span>
+      </div>
+    </div>
+    <div class="drag-track drag-track--wide" id="tear-track">
+      <div class="drag-handle" id="tear-handle">✂️</div>
+    </div>
+    <p class="slider-hint">slide your finger across the top to tear it open →</p>
+  </section>
+
+  <!-- 8. LETTER -->
+  <section class="scene letter-scene" data-scene="letter" id="s-letter">
+    <div class="letter-paper" id="letter-paper">
+      <p class="letter-line" data-p="1">Dear Dwisha,</p>
+      <p class="letter-line" data-p="2">Life has a strange way of introducing us to hundreds of people.</p>
+      <p class="letter-line" data-p="3">Some stay for a conversation.</p>
+      <p class="letter-line" data-p="4">Some stay for a chapter.</p>
+      <p class="letter-line" data-p="5">And somehow, a very small number become part of the story itself.</p>
+      <p class="letter-line letter-hl" data-p="6">You're one of those people for me.</p>
+      <div class="sticky-note letter-line" data-p="7">
+        <span class="tape"></span>
+        <p>Thank you for being exactly the kind of weird that matches mine.</p>
+      </div>
+      <p class="letter-line" data-p="8">I don't know what life will look like years from now.</p>
+      <p class="letter-line" data-p="9">But I'm really glad there was a version of my life where our paths crossed.</p>
+      <p class="letter-line" data-p="10">And I hope there are many more versions after this one.</p>
+      <p class="letter-line letter-hl" data-p="11">Happy Friendship Day. 💛</p>
+      <p class="letter-line letter-sign" data-p="12">&mdash; Ayush</p>
+      <button class="btn btn--white letter-line letter-continue" data-p="13" id="btn-not-crying">I'M NOT CRYING →</button>
+    </div>
+  </section>
+
+</div>
+  <!-- crying / system message modal -->
+  <div class="sys-modal" id="sys-modal" hidden>
+    <div class="sys-card">
+      <p class="sys-title">⚠ SYSTEM MESSAGE</p>
+      <p class="sys-body">Emotional moment detected.<br/>This is getting uncomfortable.</p>
+      <button class="btn btn--red" id="btn-fix">FIX IT IMMEDIATELY</button>
+    </div>
+  </div>
+
+  <!-- 9. WORD SEARCH -->
+  <section class="scene" data-scene="wordsearch" id="s-wordsearch">
+    <div class="ws-glow" aria-hidden="true"></div>
+    <div class="ws-grid" id="ws-grid"></div>
+    <p class="ws-hint" id="ws-hint">spot the hidden words? 👀</p>
+    <button class="btn btn--yellow" id="btn-reveal-ws">REVEAL IT, GENIUS 😏</button>
+    <div class="ws-result" id="ws-result" hidden>
+      <h2 class="ws-result-title">HAPPY FRIENDSHIP DAY, YOU FOOL 🧡</h2>
+      <button class="btn btn--yellow" id="btn-ws-continue">CONTINUE →</button>
+    </div>
+  </section>
+
+  <!-- 10. RENEWAL AGREEMENT -->
+  <section class="scene" data-scene="renewal" id="s-renewal">
+    <div class="renewal-card">
+      <h2 class="renewal-title">FRIENDSHIP RENEWAL<br/>AGREEMENT</h2>
+      <p class="renewal-sub">By continuing, Dwisha agrees to:</p>
+      <ul class="renewal-list" id="renewal-list">
+        <li><span class="chk"></span>Continue sending unnecessary memes</li>
+        <li><span class="chk"></span>Provide emotional support when required</li>
+        <li><span class="chk"></span>Pretend to listen to repeated stories</li>
+        <li><span class="chk"></span>Participate in questionable plans</li>
+        <li><span class="chk"></span>Remain available for random &quot;bro listen&quot; messages</li>
+        <li><span class="chk"></span>Maintain confidentiality regarding embarrassing information</li>
+      </ul>
+      <hr/>
+      <p class="renewal-meta">Term: <b>Lifetime</b></p>
+      <p class="renewal-meta">Cancellation policy: <b>None</b></p>
+      <button class="btn btn--yellow" id="btn-accept" disabled>I ACCEPT</button>
+      <div class="stamp-overlay" id="stamp-overlay">FRIENDSHIP RENEWED ✓</div>
+    </div>
+  </section>
+
+  <!-- 11. ENDING -->
+  <section class="scene" data-scene="ending" id="s-ending">
+    <div class="hearts-field" id="hearts-field" aria-hidden="true"></div>
+    <p class="the-end">the end 🤍</p>
+    <h1 class="ending-title">THAT'S IT.</h1>
+    <p class="ending-sub">You can leave now.</p>
+    <p class="ending-reply reveal" data-delay="800">&hellip;although you owe me a reply.</p>
+    <div class="ending-buttons">
+      <button class="btn btn--pink reveal" data-delay="1300" id="btn-send">SEND THEM A MESSAGE →</button>
+      <button class="btn btn--outline reveal" data-delay="1600" id="btn-restart">EXPERIENCE THIS AGAIN</button>
+    </div>
+    <p class="ending-footer reveal" data-delay="2000">Made with an unreasonable amount of effort for Dwisha.<br/>Happy Friendship Day.</p>
+  </section>
+
+  <!-- reply panel -->
+  <div class="reply-panel" id="reply-panel" hidden>
+    <div class="reply-box">
+      <p class="reply-title">Reply to Ayush</p>
+      <textarea id="reply-text" rows="3" placeholder="Say something back…"></textarea>
+      <div class="reply-actions">
+        <button class="btn btn--white" id="reply-cancel">Cancel</button>
+        <button class="btn btn--yellow" id="reply-send">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js?v=7"></script>
+</body>
+</html>
