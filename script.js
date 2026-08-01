@@ -8,6 +8,59 @@ const SCENE_COLOR = {
   envelope: '#f6f0e2', letter: '#faf6ea', wordsearch: '#f6f0e2', renewal: '#7c83fd', ending: '#ffc61a',
 };
 
+// ---- sound effects: synthesized with Web Audio API, no external audio files ----
+let actx;
+function getCtx() {
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function tone({ freq = 440, freqEnd, dur = 0.15, type = 'sine', vol = 0.18, delay = 0 }) {
+  const ctx = getCtx();
+  const t0 = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t0);
+  if (freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd, t0 + dur);
+  gain.gain.setValueAtTime(vol, t0);
+  gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.02);
+}
+function noiseBurst({ dur = 0.2, vol = 0.15, filterFreq = 1000, delay = 0 }) {
+  const ctx = getCtx();
+  const t0 = ctx.currentTime + delay;
+  const buffer = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = filterFreq;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(vol, t0);
+  gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  noise.connect(filter).connect(gain).connect(ctx.destination);
+  noise.start(t0);
+}
+const sfx = {
+  click: () => tone({ freq: 600, dur: 0.06, type: 'square', vol: 0.12 }),
+  toggle: () => tone({ freq: 500, freqEnd: 800, dur: 0.08, vol: 0.14 }),
+  unlock: () => { tone({ freq: 420, freqEnd: 900, dur: 0.25, vol: 0.18 }); tone({ freq: 900, dur: 0.15, vol: 0.12, delay: 0.15 }); },
+  knock: () => { tone({ freq: 110, dur: 0.09, vol: 0.3 }); tone({ freq: 110, dur: 0.09, vol: 0.3, delay: 0.2 }); },
+  whoosh: () => noiseBurst({ dur: 0.4, vol: 0.12, filterFreq: 500 }),
+  tear: () => noiseBurst({ dur: 0.45, vol: 0.16, filterFreq: 2600 }),
+  stamp: () => { tone({ freq: 90, dur: 0.15, type: 'square', vol: 0.28 }); noiseBurst({ dur: 0.08, vol: 0.1, filterFreq: 1500 }); },
+  alarm: () => { tone({ freq: 700, freqEnd: 900, dur: 0.3, type: 'sawtooth', vol: 0.14 }); tone({ freq: 900, freqEnd: 700, dur: 0.3, type: 'sawtooth', vol: 0.14, delay: 0.3 }); },
+  beep: () => tone({ freq: 880, dur: 0.08, vol: 0.13 }),
+  pop: () => tone({ freq: 300, freqEnd: 650, dur: 0.12, vol: 0.16 }),
+  chime: () => { tone({ freq: 660, dur: 0.3, vol: 0.14 }); tone({ freq: 880, dur: 0.4, vol: 0.14, delay: 0.08 }); },
+  deny: () => { tone({ freq: 200, freqEnd: 140, dur: 0.2, type: 'triangle', vol: 0.16 }); },
+};
+
 function restartReveals(scope) {
   scope.querySelectorAll('.reveal').forEach(el => {
     el.style.animation = 'none';
@@ -114,37 +167,41 @@ function makeDraggable(track, handle, onComplete) {
 }
 
 // ---- 1. notification -> door ----
-document.getElementById('btn-open').addEventListener('click', () => wipeTo('door'));
+document.getElementById('btn-open').addEventListener('click', () => { getCtx(); sfx.click(); wipeTo('door'); });
 
 // ---- 2. door ----
 const doorWrap = document.querySelector('.door-wrap');
 const doorContentA = document.getElementById('door-content-a');
 const doorContentB = document.getElementById('door-content-b');
 document.getElementById('btn-rule').addEventListener('click', () => {
+  sfx.click();
   doorContentA.hidden = true;
   doorContentB.hidden = false;
   restartReveals(doorContentB);
   doorContentB.querySelector('.rule-reveal').style.animation = 'revealIn .5s ease forwards';
 });
 document.getElementById('btn-fine').addEventListener('click', () => {
+  sfx.whoosh();
   doorWrap.classList.add('open');
   setTimeout(() => wipeTo('museum'), 550);
 });
 document.getElementById('btn-no').addEventListener('click', () => {
+  sfx.deny();
   showToast("There's no absolutely-not-ing your way out of this. 😊");
 });
 
 // ---- 3. museum ----
 const exhibits = ['ex1', 'ex2', 'ex3'].map(id => document.getElementById(id));
 document.querySelectorAll('.exhibit').forEach(btn => {
-  btn.addEventListener('click', () => goTo(btn.dataset.target));
+  btn.addEventListener('click', () => { sfx.click(); goTo(btn.dataset.target); });
 });
 document.querySelectorAll('[data-back]').forEach(btn => {
-  btn.addEventListener('click', () => goTo(btn.dataset.back));
+  btn.addEventListener('click', () => { sfx.click(); goTo(btn.dataset.back); });
 });
 
 function markUnlocked(exhibitId) {
   document.getElementById(exhibitId).classList.add('unlocked');
+  sfx.unlock();
   checkMuseumComplete();
 }
 function checkMuseumComplete() {
@@ -238,11 +295,12 @@ makeDraggable(dragTrack, dragHandle, () => {
 const curtainStage = document.getElementById('curtain-stage');
 curtainStage.addEventListener('click', () => {
   if (curtainStage.classList.contains('open')) return;
+  sfx.whoosh();
   curtainStage.classList.add('open');
   setTimeout(() => markUnlocked('ex3'), 500);
 });
 
-document.getElementById('btn-museum-continue').addEventListener('click', () => wipeTo('donotpress'));
+document.getElementById('btn-museum-continue').addEventListener('click', () => { sfx.click(); wipeTo('donotpress'); });
 
 // ---- 3d. do not press ----
 const donotBtn = document.getElementById('btn-donot');
@@ -251,17 +309,19 @@ let donotStage = 0;
 donotBtn.addEventListener('click', () => {
   donotStage++;
   if (donotStage === 1) {
+    sfx.click();
     donotBtn.classList.add('morphed');
     donotBtn.textContent = '⏺';
     seriouslyText.hidden = false;
     restartReveals(document.getElementById('s-donotpress'));
   } else {
+    sfx.alarm();
     wipeTo('emergency');
   }
 });
 
 // ---- 4/5/6: emergency -> diagnostic -> result ----
-document.getElementById('btn-fate').addEventListener('click', () => wipeTo('transition2'));
+document.getElementById('btn-fate').addEventListener('click', () => { sfx.click(); wipeTo('transition2'); });
 
 // ---- 7. transition -> envelope ----
 // (auto-advance handled in sceneEnterActions)
@@ -271,6 +331,7 @@ const tearTrack = document.getElementById('tear-track');
 const tearHandle = document.getElementById('tear-handle');
 const envelopeFlap = document.getElementById('envelope-flap');
 makeDraggable(tearTrack, tearHandle, () => {
+  sfx.tear();
   envelopeFlap.classList.add('torn');
   setTimeout(() => wipeTo('letter'), 550);
 });
@@ -288,10 +349,12 @@ const letterObserver = new IntersectionObserver((entries) => {
 document.querySelectorAll('#letter-paper [data-p]').forEach(el => letterObserver.observe(el));
 
 document.getElementById('btn-not-crying').addEventListener('click', () => {
+  sfx.alarm();
   scenesWrap.classList.add('desaturate');
   document.getElementById('sys-modal').hidden = false;
 });
 document.getElementById('btn-fix').addEventListener('click', () => {
+  sfx.click();
   scenesWrap.classList.remove('desaturate');
   document.getElementById('sys-modal').hidden = true;
   wipeTo('wordsearch');
@@ -333,22 +396,25 @@ function buildWordSearch() {
 buildWordSearch();
 
 document.getElementById('btn-reveal-ws').addEventListener('click', (e) => {
+  sfx.click();
   e.target.disabled = true;
   WS_WORDS.forEach((word, i) => {
     setTimeout(() => {
+      sfx.chime();
       word.cells.forEach(([r, c]) => {
         document.querySelector(`.ws-cell[data-r="${r}"][data-c="${c}"]`)?.classList.add(word.cls);
       });
     }, 500 * (i + 1));
   });
   setTimeout(() => {
+    sfx.pop();
     confettiBurst();
     document.getElementById('ws-hint').hidden = true;
     e.target.hidden = true;
     document.getElementById('ws-result').hidden = false;
   }, 500 * (WS_WORDS.length + 1));
 });
-document.getElementById('btn-ws-continue').addEventListener('click', () => wipeTo('renewal'));
+document.getElementById('btn-ws-continue').addEventListener('click', () => { sfx.click(); wipeTo('renewal'); });
 
 // ---- 10. renewal ----
 const renewalItems = document.querySelectorAll('#renewal-list li');
@@ -358,11 +424,12 @@ function playRenewal() {
   acceptBtn.disabled = true;
   document.getElementById('stamp-overlay').classList.remove('show');
   renewalItems.forEach((li, i) => {
-    setTimeout(() => li.classList.add('checked'), 500 * (i + 1));
+    setTimeout(() => { sfx.toggle(); li.classList.add('checked'); }, 500 * (i + 1));
   });
   setTimeout(() => { acceptBtn.disabled = false; }, 500 * renewalItems.length + 400);
 }
 acceptBtn.addEventListener('click', () => {
+  sfx.stamp();
   document.getElementById('stamp-overlay').classList.add('show');
   confettiBurst();
   setTimeout(() => wipeTo('ending'), 1700);
@@ -384,22 +451,26 @@ function spawnHearts() {
 }
 
 document.getElementById('btn-send').addEventListener('click', () => {
+  sfx.click();
   document.getElementById('reply-panel').hidden = false;
 });
 document.getElementById('reply-cancel').addEventListener('click', () => {
+  sfx.click();
   document.getElementById('reply-panel').hidden = true;
 });
 document.getElementById('reply-send').addEventListener('click', () => {
   const text = document.getElementById('reply-text').value.trim();
+  sfx.chime();
   document.getElementById('reply-panel').hidden = true;
   document.getElementById('reply-text').value = '';
   showToast(text ? 'Sent to Ayush 💌' : 'Write something first!');
 });
-document.getElementById('btn-restart').addEventListener('click', () => playFromStart());
+document.getElementById('btn-restart').addEventListener('click', () => { sfx.click(); playFromStart(); });
 
 // ---- scene-entry hooks ----
 const sceneEnterActions = {
   ex1: resetDust,
+  door: () => sfx.knock(),
   museum: () => {
     checkMuseumComplete();
     document.getElementById('museum-sub-a').hidden = false;
@@ -410,12 +481,13 @@ const sceneEnterActions = {
       restartReveals(document.getElementById('s-museum'));
     }, 1600);
   },
-  emergency: () => setTimeout(() => goTo('diagnostic'), 1800),
+  emergency: () => { sfx.alarm(); setTimeout(() => goTo('diagnostic'), 1800); },
   diagnostic: () => {
     document.getElementById('diag-progress').style.width = '0';
     requestAnimationFrame(() => requestAnimationFrame(() => {
       document.getElementById('diag-progress').style.width = '100%';
     }));
+    [300, 1200, 2100, 3000].forEach(t => setTimeout(sfx.beep, t));
     setTimeout(() => goTo('result'), 4200);
   },
   result: () => {
@@ -423,7 +495,7 @@ const sceneEnterActions = {
     const btn = document.getElementById('btn-fate');
     stamp.classList.remove('show');
     btn.hidden = true;
-    setTimeout(() => stamp.classList.add('show'), 500);
+    setTimeout(() => { sfx.stamp(); stamp.classList.add('show'); }, 500);
     setTimeout(() => { btn.hidden = false; restartReveals(document.getElementById('s-result')); }, 1100);
   },
   transition2: () => setTimeout(() => wipeTo('envelope'), 2400),
